@@ -2,7 +2,7 @@ import React from 'react';
 import BoringAvatar, { AvatarProps } from 'boring-avatars';
 import { useStoreState } from '@/state/hooks';
 
-const palette = ['#FFAD08', '#EDD75A', '#73B06F', '#0C8F8F', '#587291'];
+const palette = ['#8fa3d9', '#3b4a7a', '#2c4f5c', '#e6e9f5', '#5a70b3'];
 
 type Props = Omit<AvatarProps, 'colors'>;
 

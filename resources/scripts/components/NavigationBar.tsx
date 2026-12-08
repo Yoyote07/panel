@@ -1,42 +1,41 @@
 import * as React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCogs, faLayerGroup, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
+import { faCogs, faSatelliteDish, faSearch, faServer, faSignOutAlt, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
-import SearchContainer from '@/components/dashboard/search/SearchContainer';
-import tw, { theme } from 'twin.macro';
-import styled from 'styled-components/macro';
+import SearchModal from '@/components/dashboard/search/SearchModal';
+import useEventListener from '@/plugins/useEventListener';
 import http from '@/api/http';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
-import Tooltip from '@/components/elements/tooltip/Tooltip';
 import Avatar from '@/components/Avatar';
 
-const RightNavigation = styled.div`
-    & > a,
-    & > button,
-    & > .navigation-link {
-        ${tw`flex items-center h-full no-underline text-neutral-300 px-6 cursor-pointer transition-all duration-150`};
+interface Props {
+    // Titre et liens de la section contextuelle (onglets d'un serveur ou du compte)
+    section?: string;
+    children?: React.ReactNode;
+}
 
-        &:active,
-        &:hover {
-            ${tw`text-neutral-100`};
-            background-color: rgba(255, 255, 255, 0.05);
-        }
-
-        &:active,
-        &:hover,
-        &.active {
-            box-shadow: inset 0 -2px ${theme`colors.cyan.400`.toString()};
-        }
-    }
-`;
-
-export default () => {
+// Barre latérale Sentinelle : remplace la barre du haut d'origine
+export default ({ section, children }: Props) => {
     const name = useStoreState((state: ApplicationStore) => state.settings.data!.name);
-    const rootAdmin = useStoreState((state: ApplicationStore) => state.user.data!.rootAdmin);
+    const user = useStoreState((state: ApplicationStore) => state.user.data!);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [searching, setSearching] = useState(false);
+
+    // Décale le contenu de la page pour laisser la place à la barre (voir GlobalStylesheet)
+    useEffect(() => {
+        document.body.classList.add('sentinelle-shell');
+        return () => document.body.classList.remove('sentinelle-shell');
+    }, []);
+
+    useEventListener('keydown', (e: KeyboardEvent) => {
+        const tag = ((e.target as HTMLElement).tagName || 'input').toLowerCase();
+        if (!searching && e.metaKey && e.key === '/' && ['input', 'textarea'].indexOf(tag) < 0) {
+            setSearching(true);
+        }
+    });
 
     const onTriggerLogout = () => {
         setIsLoggingOut(true);
@@ -47,47 +46,53 @@ export default () => {
     };
 
     return (
-        <div className={'sentinelle-glass mx-auto mt-3 mb-3 w-[calc(100%-24px)] max-w-[1200px] overflow-x-auto'}>
+        <aside className={'sentinelle-sidebar'}>
             <SpinnerOverlay visible={isLoggingOut} />
-            <div className={'mx-auto w-full flex items-center h-[3.5rem] max-w-[1200px]'}>
-                <div id={'logo'} className={'flex-1'}>
-                    <Link
-                        to={'/'}
-                        className={
-                            'text-2xl font-header font-medium px-4 no-underline text-neutral-200 hover:text-neutral-100 transition-colors duration-150'
-                        }
-                    >
-                        {name}
-                    </Link>
-                </div>
-                <RightNavigation className={'flex h-full items-center justify-center'}>
-                    <SearchContainer />
-                    <Tooltip placement={'bottom'} content={'Dashboard'}>
-                        <NavLink to={'/'} exact>
-                            <FontAwesomeIcon icon={faLayerGroup} />
-                        </NavLink>
-                    </Tooltip>
-                    {rootAdmin && (
-                        <Tooltip placement={'bottom'} content={'Admin'}>
-                            <a href={'/admin'} rel={'noreferrer'}>
-                                <FontAwesomeIcon icon={faCogs} />
-                            </a>
-                        </Tooltip>
-                    )}
-                    <Tooltip placement={'bottom'} content={'Account Settings'}>
-                        <NavLink to={'/account'}>
-                            <span className={'flex items-center w-5 h-5'}>
-                                <Avatar.User />
-                            </span>
-                        </NavLink>
-                    </Tooltip>
-                    <Tooltip placement={'bottom'} content={'Sign Out'}>
-                        <button onClick={onTriggerLogout}>
-                            <FontAwesomeIcon icon={faSignOutAlt} />
-                        </button>
-                    </Tooltip>
-                </RightNavigation>
+            {searching && <SearchModal appear visible={searching} onDismissed={() => setSearching(false)} />}
+            <Link to={'/'} className={'sentinelle-brand'}>
+                <span className={'sentinelle-logo'}>
+                    <FontAwesomeIcon icon={faSatelliteDish} />
+                </span>
+                <span className={'truncate'}>{name}</span>
+            </Link>
+            <nav className={'sentinelle-links'}>
+                <NavLink to={'/'} exact className={'sentinelle-nav'} activeClassName={'on'}>
+                    <FontAwesomeIcon icon={faServer} fixedWidth />
+                    Serveurs
+                </NavLink>
+                <button type={'button'} className={'sentinelle-nav'} onClick={() => setSearching(true)}>
+                    <FontAwesomeIcon icon={faSearch} fixedWidth />
+                    Rechercher
+                </button>
+                <NavLink to={'/account'} className={'sentinelle-nav'} activeClassName={'on'}>
+                    <FontAwesomeIcon icon={faUser} fixedWidth />
+                    Mon compte
+                </NavLink>
+                {user.rootAdmin && (
+                    <a href={'/admin'} className={'sentinelle-nav'}>
+                        <FontAwesomeIcon icon={faCogs} fixedWidth />
+                        Administration
+                    </a>
+                )}
+                {children && (
+                    <>
+                        {section && <p className={'sentinelle-section'}>{section}</p>}
+                        {children}
+                    </>
+                )}
+            </nav>
+            <div className={'sentinelle-user'}>
+                <span className={'h-8 w-8 flex-none'}>
+                    <Avatar.User />
+                </span>
+                <span className={'min-w-0 flex-1'}>
+                    <span className={'block truncate text-sm text-neutral-100'}>{user.username}</span>
+                    <span className={'block truncate text-xs text-neutral-400'}>{user.email}</span>
+                </span>
+                <button type={'button'} title={'Se déconnecter'} onClick={onTriggerLogout}>
+                    <FontAwesomeIcon icon={faSignOutAlt} />
+                </button>
             </div>
-        </div>
+        </aside>
     );
 };

@@ -1,4 +1,19 @@
 import React, { lazy } from 'react';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faArchive,
+    faCalendarAlt,
+    faDatabase,
+    faFolderOpen,
+    faHistory,
+    faIdCard,
+    faKey,
+    faNetworkWired,
+    faPlay,
+    faSlidersH,
+    faTerminal,
+    faUsers,
+} from '@fortawesome/free-solid-svg-icons';
 import ServerConsole from '@/components/server/console/ServerConsoleContainer';
 import DatabasesContainer from '@/components/server/databases/DatabasesContainer';
 import ScheduleContainer from '@/components/server/schedules/ScheduleContainer';
@@ -27,6 +42,8 @@ interface RouteDefinition {
     // If undefined is passed this route is still rendered into the router itself
     // but no navigation link is displayed in the sub-navigation menu.
     name: string | undefined;
+    // Icône affichée dans la barre latérale
+    icon?: IconDefinition;
     component: React.ComponentType;
     exact?: boolean;
 }
@@ -46,23 +63,27 @@ export default {
     account: [
         {
             path: '/',
-            name: 'Account',
+            name: 'Profil',
+            icon: faIdCard,
             component: AccountOverviewContainer,
             exact: true,
         },
         {
             path: '/api',
-            name: 'API Credentials',
+            name: 'Clés API',
+            icon: faKey,
             component: AccountApiContainer,
         },
         {
             path: '/ssh',
-            name: 'SSH Keys',
+            name: 'Clés SSH',
+            icon: faKey,
             component: AccountSSHContainer,
         },
         {
             path: '/activity',
-            name: 'Activity',
+            name: 'Activité',
+            icon: faHistory,
             component: ActivityLogContainer,
         },
     ],
@@ -71,13 +92,15 @@ export default {
             path: '/',
             permission: null,
             name: 'Console',
+            icon: faTerminal,
             component: ServerConsole,
             exact: true,
         },
         {
             path: '/files',
             permission: 'file.*',
-            name: 'Files',
+            name: 'Fichiers',
+            icon: faFolderOpen,
             component: FileManagerContainer,
         },
         {
@@ -89,13 +112,15 @@ export default {
         {
             path: '/databases',
             permission: 'database.*',
-            name: 'Databases',
+            name: 'Bases de données',
+            icon: faDatabase,
             component: DatabasesContainer,
         },
         {
             path: '/schedules',
             permission: 'schedule.*',
-            name: 'Schedules',
+            name: 'Tâches planifiées',
+            icon: faCalendarAlt,
             component: ScheduleContainer,
         },
         {
@@ -107,37 +132,43 @@ export default {
         {
             path: '/users',
             permission: 'user.*',
-            name: 'Users',
+            name: 'Utilisateurs',
+            icon: faUsers,
             component: UsersContainer,
         },
         {
             path: '/backups',
             permission: 'backup.*',
-            name: 'Backups',
+            name: 'Sauvegardes',
+            icon: faArchive,
             component: BackupContainer,
         },
         {
             path: '/network',
             permission: 'allocation.*',
-            name: 'Network',
+            name: 'Réseau',
+            icon: faNetworkWired,
             component: NetworkContainer,
         },
         {
             path: '/startup',
             permission: 'startup.*',
-            name: 'Startup',
+            name: 'Démarrage',
+            icon: faPlay,
             component: StartupContainer,
         },
         {
             path: '/settings',
             permission: ['settings.*', 'file.sftp'],
-            name: 'Settings',
+            name: 'Paramètres',
+            icon: faSlidersH,
             component: SettingsContainer,
         },
         {
             path: '/activity',
             permission: 'activity.*',
-            name: 'Activity',
+            name: 'Activité',
+            icon: faHistory,
             component: ServerActivityLogContainer,
         },
     ],

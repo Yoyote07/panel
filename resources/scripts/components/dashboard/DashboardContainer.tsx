@@ -53,11 +53,12 @@ export default () => {
     }, [error]);
 
     return (
-        <PageContentBlock title={'Dashboard'} showFlashKey={'dashboard'}>
+        <PageContentBlock title={'Serveurs'} showFlashKey={'dashboard'}>
+            <h1 css={tw`text-2xl text-neutral-100 mb-6`}>Serveurs</h1>
             {rootAdmin && (
                 <div css={tw`mb-2 flex justify-end items-center`}>
                     <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
-                        {showOnlyAdmin ? "Showing others' servers" : 'Showing your servers'}
+                        {showOnlyAdmin ? 'Serveurs des autres' : 'Mes serveurs'}
                     </p>
                     <Switch
                         name={'show_all_servers'}
@@ -72,14 +73,16 @@ export default () => {
                 <Pagination data={servers} onPageSelect={setPage}>
                     {({ items }) =>
                         items.length > 0 ? (
-                            items.map((server, index) => (
-                                <ServerRow key={server.uuid} server={server} css={index > 0 ? tw`mt-2` : undefined} />
-                            ))
+                            <div css={tw`grid gap-4 md:grid-cols-2 2xl:grid-cols-3`}>
+                                {items.map((server) => (
+                                    <ServerRow key={server.uuid} server={server} />
+                                ))}
+                            </div>
                         ) : (
                             <p css={tw`text-center text-sm text-neutral-400`}>
                                 {showOnlyAdmin
-                                    ? 'There are no other servers to display.'
-                                    : 'There are no servers associated with your account.'}
+                                    ? 'Aucun autre serveur à afficher.'
+                                    : 'Aucun serveur n’est associé à ton compte.'}
                             </p>
                         )
                     }

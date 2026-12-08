@@ -51,6 +51,140 @@ export default createGlobalStyle`
         }
     }
 
+    /* Barre latérale Sentinelle (en haut de page sur mobile, fixe à gauche sur grand écran) */
+    .sentinelle-sidebar {
+        display: flex;
+        flex-direction: column;
+        margin: 12px;
+        padding: 14px;
+        background-color: rgba(17, 24, 45, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+    }
+
+    @media (min-width: 1024px) {
+        .sentinelle-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 40;
+            width: 260px;
+            overflow-y: auto;
+        }
+
+        body.sentinelle-shell #app {
+            padding-left: 284px;
+        }
+    }
+
+    .sentinelle-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 4px 16px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #e6e9f5;
+        text-decoration: none;
+    }
+
+    .sentinelle-logo {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 15px;
+        color: #8fa3d9;
+        background: rgba(143, 163, 217, 0.15);
+        border: 1px solid rgba(143, 163, 217, 0.35);
+    }
+
+    .sentinelle-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        flex: 1;
+    }
+
+    @media (min-width: 1024px) {
+        .sentinelle-links {
+            flex-direction: column;
+            flex-wrap: nowrap;
+        }
+    }
+
+    .sentinelle-nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 11px;
+        font-size: 14.5px;
+        color: #8b93ad;
+        text-align: left;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.2s, color 0.2s;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #e6e9f5;
+        }
+
+        &.on {
+            background: rgba(143, 163, 217, 0.15);
+            color: #e6e9f5;
+            box-shadow: inset 3px 0 0 #8fa3d9;
+        }
+    }
+
+    .sentinelle-section {
+        flex-basis: 100%;
+        margin: 16px 12px 4px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #5e6782;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sentinelle-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 8px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+
+        & > button {
+            padding: 6px;
+            color: #8b93ad;
+            transition: color 0.2s;
+
+            &:hover {
+                color: #e06c75;
+            }
+        }
+    }
+
+    .sentinelle-card {
+        transition: border-color 0.2s, transform 0.2s;
+
+        &:hover {
+            border-color: rgba(143, 163, 217, 0.4);
+            transform: translateY(-2px);
+        }
+    }
+
     /* Classe partagée : carte en verre dépoli */
     .sentinelle-glass {
         background-color: rgba(17, 24, 45, 0.55) !important;
