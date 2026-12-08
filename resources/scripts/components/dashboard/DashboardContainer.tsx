@@ -62,6 +62,7 @@ export default () => {
     const known = (servers?.items || []).map((server) => states[server.uuid]).filter((v) => !!v);
     const up = known.filter((v) => v.state === 'up').length;
     const down = known.filter((v) => v.state === 'down').length;
+    const total = servers?.items.length || 0;
     const needle = search.trim().toLowerCase();
 
     return (
