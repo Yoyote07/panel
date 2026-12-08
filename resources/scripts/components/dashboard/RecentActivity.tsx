@@ -70,7 +70,7 @@ export default ({ servers }: { servers: Server[] }) => {
             return lists
                 .flat()
                 .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
-                .slice(0, 12);
+                .slice(0, 6);
         },
         { refreshInterval: 30000 }
     );

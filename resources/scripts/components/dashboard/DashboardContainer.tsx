@@ -4,7 +4,6 @@ import getServers from '@/api/getServers';
 import ServerRow, { CardState } from '@/components/dashboard/ServerRow';
 import RecentActivity from '@/components/dashboard/RecentActivity';
 import { ServerStats } from '@/api/server/getServerResourceUsage';
-import { bytesToString } from '@/lib/formatters';
 import Spinner from '@/components/elements/Spinner';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import useFlash from '@/plugins/useFlash';
@@ -63,15 +62,6 @@ export default () => {
     const known = (servers?.items || []).map((server) => states[server.uuid]).filter((v) => !!v);
     const up = known.filter((v) => v.state === 'up').length;
     const down = known.filter((v) => v.state === 'down').length;
-    const sum = (pick: (s: ServerStats) => number) =>
-        known.reduce((total, v) => total + (v.stats && v.state !== 'down' ? pick(v.stats) : 0), 0);
-    const tiles = [
-        { label: 'En ligne', value: `${up} / ${servers?.items.length || 0}` },
-        { label: 'Processeur', value: `${sum((s) => s.cpuUsagePercent).toFixed(1)} %` },
-        { label: 'Mémoire', value: bytesToString(sum((s) => s.memoryUsageInBytes)) },
-        { label: 'Disque', value: bytesToString(sum((s) => s.diskUsageInBytes)) },
-    ];
-    const total = servers?.items.length || 0;
     const needle = search.trim().toLowerCase();
 
     return (
@@ -118,14 +108,6 @@ export default () => {
 
                         return shown.length > 0 ? (
                             <>
-                                <div className={'grid grid-cols-2 md:grid-cols-4 gap-2 mb-3'}>
-                                    {tiles.map((tile) => (
-                                        <div key={tile.label} className={'sentinelle-glass px-4 py-3'}>
-                                            <p className={'text-xs text-neutral-400'}>{tile.label}</p>
-                                            <p className={'font-mono text-xl text-neutral-100'}>{tile.value}</p>
-                                        </div>
-                                    ))}
-                                </div>
                                 <div className={'sentinelle-grid'}>
                                     {shown.map((server) => (
                                         <ServerRow key={server.uuid} server={server} onState={onState} />
