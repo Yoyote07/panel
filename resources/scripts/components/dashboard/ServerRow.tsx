@@ -48,7 +48,13 @@ const Sparkline = ({ points, color }: { points: number[]; color: string }) => {
 
     return (
         <svg viewBox={'0 0 100 40'} preserveAspectRatio={'none'} className={'w-full h-12 mt-3'}>
-            <polygon points={`0,40 ${line} 100,40`} fill={color} opacity={0.12} />
+            <defs>
+                <linearGradient id={`fade-${color.slice(1)}`} x1={'0'} y1={'0'} x2={'0'} y2={'1'}>
+                    <stop offset={'0%'} stopColor={color} stopOpacity={0.25} />
+                    <stop offset={'100%'} stopColor={color} stopOpacity={0} />
+                </linearGradient>
+            </defs>
+            <polygon points={`0,40 ${line} 100,40`} fill={`url(#fade-${color.slice(1)})`} />
             <polyline
                 points={line}
                 fill={'none'}
