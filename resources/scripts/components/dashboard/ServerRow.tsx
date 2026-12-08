@@ -23,14 +23,44 @@ export const STATE_COLORS: Record<CardState, string> = {
 
 type Timer = ReturnType<typeof setInterval>;
 
-export default ({ server, onState }: { server: Server; onState?: (uuid: string, state: CardState) => void }) => {
+// Petit graphique de l'historique du processeur (relevé côté navigateur)
+const Sparkline = ({ points, color }: { points: number[]; color: string }) => {
+    const max = Math.max(10, ...points);
+    const xy = points.map((v, i) => `${(i / Math.max(points.length - 1, 1)) * 100},${38 - (v / max) * 34}`);
+    const line = xy.length > 1 ? xy.join(' ') : '0,38 100,38';
+
+    return (
+        <svg viewBox={'0 0 100 40'} preserveAspectRatio={'none'} className={'w-full h-12 mt-3'}>
+            <polygon points={`0,40 ${line} 100,40`} fill={color} opacity={0.12} />
+            <polyline
+                points={line}
+                fill={'none'}
+                stroke={color}
+                strokeWidth={1.5}
+                vectorEffect={'non-scaling-stroke'}
+            />
+        </svg>
+    );
+};
+
+export default ({
+    server,
+    onState,
+}: {
+    server: Server;
+    onState?: (uuid: string, state: CardState, stats: ServerStats | null) => void;
+}) => {
+    const [history, setHistory] = useState<number[]>([]);
     const interval = useRef<Timer>(null) as React.MutableRefObject<Timer>;
     const [isSuspended, setIsSuspended] = useState(server.status === 'suspended');
     const [stats, setStats] = useState<ServerStats | null>(null);
 
     const getStats = () =>
         getServerResourceUsage(server.uuid)
-            .then((data) => setStats(data))
+            .then((data) => {
+                setStats(data);
+                setHistory((h) => [...h, data.cpuUsagePercent].slice(-30));
+            })
             .catch((error) => console.error(error));
 
     useEffect(() => {
@@ -43,7 +73,7 @@ export default ({ server, onState }: { server: Server; onState?: (uuid: string, 
         if (isSuspended || server.isNodeUnderMaintenance) return;
 
         getStats().then(() => {
-            interval.current = setInterval(() => getStats(), 30000);
+            interval.current = setInterval(() => getStats(), 10000);
         });
 
         return () => {
@@ -72,8 +102,8 @@ export default ({ server, onState }: { server: Server; onState?: (uuid: string, 
     const label = power ? power.label : unavailable || 'Chargement…';
 
     useEffect(() => {
-        if (onState && (power || unavailable)) onState(server.uuid, state);
-    }, [state, !!unavailable]);
+        if (onState && (power || unavailable)) onState(server.uuid, state, stats);
+    }, [state, !!unavailable, stats]);
 
     return (
         <Link to={`/server/${server.id}`} className={`sentinelle-server-card is-${state}`}>
@@ -91,11 +121,12 @@ export default ({ server, onState }: { server: Server; onState?: (uuid: string, 
                 </div>
                 {power && power.key !== 'down' && stats && (
                     <div className={'ml-auto text-right font-mono whitespace-nowrap flex-none'}>
-                        <p className={'text-[15px] text-neutral-100'}>{stats.cpuUsagePercent.toFixed(0)} %</p>
+                        <p className={'text-[15px] text-neutral-100'}>{stats.cpuUsagePercent.toFixed(1)} %</p>
                         <p className={'text-[11.5px] text-neutral-400'}>{bytesToString(stats.memoryUsageInBytes)}</p>
                     </div>
                 )}
             </div>
+            <Sparkline points={history} color={STATE_COLORS[state]} />
             {!!server.description && (
                 <p className={'mt-2 text-sm text-neutral-400 line-clamp-1'}>{server.description}</p>
             )}
