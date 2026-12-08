@@ -108,9 +108,7 @@ export default ({ servers }: { servers: Server[] }) => {
                                     </code>
                                 )}
                             </span>
-                            <span className={'flex-none font-mono text-xs text-neutral-500'}>
-                                {since(entry.timestamp)}
-                            </span>
+                            <span className={'flex-none text-xs text-neutral-500'}>{since(entry.timestamp)}</span>
                         </li>
                     ))}
                 </ul>
