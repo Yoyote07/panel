@@ -28,7 +28,7 @@ const ServerConsoleContainer = () => {
                         : 'Transfert vers un autre nœud en cours : aucune action n’est possible.'}
                 </Alert>
             )}
-            <div className={'grid grid-cols-4 gap-2 sm:gap-4 mb-4'}>
+            <div className={'grid grid-cols-4 gap-2 sm:gap-3 mb-3'}>
                 <div className={'flex col-span-4 lg:col-span-3'}>
                     <Spinner.Suspense>
                         <Console />
@@ -36,7 +36,7 @@ const ServerConsoleContainer = () => {
                 </div>
                 <ServerDetailsBlock className={'col-span-4 lg:col-span-1 order-last lg:order-none'} />
             </div>
-            <div className={'grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4'}>
+            <div className={'grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3'}>
                 <Spinner.Suspense>
                     <StatGraphs />
                 </Spinner.Suspense>

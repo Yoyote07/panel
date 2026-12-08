@@ -97,7 +97,7 @@ export default ({ server, onState }: { server: Server; onState?: (uuid: string, 
                 )}
             </div>
             {!!server.description && (
-                <p className={'mt-3 text-sm text-neutral-400 line-clamp-1'}>{server.description}</p>
+                <p className={'mt-2 text-sm text-neutral-400 line-clamp-1'}>{server.description}</p>
             )}
         </Link>
     );

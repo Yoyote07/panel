@@ -92,7 +92,7 @@ export default () => {
                 <>
                     <ContentContainer>
                         <div className={'sentinelle-top'}>
-                            <div className={'sentinelle-card-avatar !w-12 !h-12 !rounded-[14px] text-xl'}>
+                            <div className={'sentinelle-card-avatar !w-10 !h-10 !rounded-[11px] text-lg'}>
                                 {name?.charAt(0).toUpperCase()}
                             </div>
                             <div className={'min-w-0'}>

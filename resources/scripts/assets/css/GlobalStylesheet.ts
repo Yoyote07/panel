@@ -54,15 +54,15 @@ export default createGlobalStyle`
     /* Barre du haut Sentinelle : flottante, en verre */
     .sentinelle-topbar {
         position: sticky;
-        top: 12px;
+        top: 8px;
         z-index: 40;
         display: flex;
         align-items: center;
-        gap: 18px;
-        width: calc(100% - 24px);
+        gap: 12px;
+        width: calc(100% - 16px);
         max-width: 1700px;
-        margin: 12px auto 22px;
-        padding: 10px 14px;
+        margin: 8px auto 14px;
+        padding: 6px 8px;
         background: rgba(17, 24, 45, 0.7);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 16px;
@@ -75,7 +75,7 @@ export default createGlobalStyle`
         align-items: center;
         gap: 10px;
         flex-shrink: 0;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 600;
         color: #e6e9f5;
         text-decoration: none;
@@ -85,10 +85,10 @@ export default createGlobalStyle`
         display: grid;
         place-items: center;
         flex: none;
-        width: 36px;
-        height: 36px;
-        border-radius: 11px;
-        font-size: 15px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        font-size: 13px;
         color: #8fa3d9;
         background: rgba(143, 163, 217, 0.15);
         border: 1px solid rgba(143, 163, 217, 0.35);
@@ -106,12 +106,12 @@ export default createGlobalStyle`
     .sentinelle-nav {
         display: flex;
         align-items: center;
-        gap: 9px;
-        height: 40px;
-        padding: 0 14px;
+        gap: 8px;
+        height: 34px;
+        padding: 0 11px;
         flex-shrink: 0;
-        border-radius: 11px;
-        font-size: 14.5px;
+        border-radius: 9px;
+        font-size: 14px;
         color: #8b93ad;
         text-decoration: none;
         white-space: nowrap;
@@ -140,7 +140,7 @@ export default createGlobalStyle`
         align-items: center;
         gap: 10px;
         flex-shrink: 0;
-        padding: 4px 10px 4px 4px;
+        padding: 2px 10px 2px 2px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         color: #e6e9f5;
@@ -156,10 +156,10 @@ export default createGlobalStyle`
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 500;
         background: rgba(255, 255, 255, 0.08);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -170,19 +170,20 @@ export default createGlobalStyle`
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 22px;
+        gap: 10px 14px;
+        margin-bottom: 12px;
     }
 
     .sentinelle-h1 {
         margin: 0;
-        font-size: 28px;
+        font-size: 22px;
+        line-height: 1.2;
         font-weight: 600;
         color: #e6e9f5;
     }
 
     .sentinelle-sub {
-        font-size: 14px;
+        font-size: 13px;
         color: #8b93ad;
     }
 
@@ -190,9 +191,9 @@ export default createGlobalStyle`
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 7px 14px;
+        padding: 4px 11px;
         border-radius: 999px;
-        font-size: 13.5px;
+        font-size: 12.5px;
         color: #6fbfa3;
         border: 1px solid rgba(111, 191, 163, 0.35);
         background: rgba(111, 191, 163, 0.1);
@@ -239,8 +240,8 @@ export default createGlobalStyle`
     .sentinelle-search {
         width: 240px;
         max-width: 100%;
-        padding: 8px 14px;
-        border-radius: 12px;
+        padding: 6px 12px;
+        border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         background: rgba(17, 24, 45, 0.55);
         color: #e6e9f5;
@@ -253,16 +254,16 @@ export default createGlobalStyle`
 
     .sentinelle-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+        gap: 10px;
     }
 
     /* Onglets en pastilles (pages d'un serveur et du compte) */
     .sentinelle-tabs {
         display: flex;
-        gap: 4px;
-        margin-bottom: 22px;
-        padding: 6px;
+        gap: 2px;
+        margin-bottom: 12px;
+        padding: 4px;
         overflow-x: auto;
         background: rgba(17, 24, 45, 0.55);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -271,16 +272,16 @@ export default createGlobalStyle`
         -webkit-backdrop-filter: blur(16px) saturate(140%);
 
         & > .sentinelle-nav {
-            height: 36px;
-            font-size: 14px;
+            height: 30px;
+            font-size: 13.5px;
         }
     }
 
     /* Carte d'un serveur (vue d'ensemble) */
     .sentinelle-server-card {
         display: block;
-        padding: 20px 22px 18px;
-        border-radius: 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
         background: rgba(17, 24, 45, 0.55);
         border: 1px solid rgba(255, 255, 255, 0.08);
         backdrop-filter: blur(16px) saturate(140%);
@@ -306,9 +307,9 @@ export default createGlobalStyle`
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
         font-weight: 500;
         color: #e6e9f5;
         background: rgba(255, 255, 255, 0.06);
@@ -319,7 +320,7 @@ export default createGlobalStyle`
     .sentinelle-glass {
         background-color: rgba(17, 24, 45, 0.55) !important;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
+        border-radius: 14px;
         box-shadow: none;
         backdrop-filter: blur(16px) saturate(140%);
         -webkit-backdrop-filter: blur(16px) saturate(140%);
