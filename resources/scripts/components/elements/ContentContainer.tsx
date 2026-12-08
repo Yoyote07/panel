@@ -1,14 +1,11 @@
 import styled from 'styled-components/macro';
-import { breakpoint } from '@/theme';
-import tw from 'twin.macro';
 
+// Même largeur que la barre du haut Sentinelle
 const ContentContainer = styled.div`
-    max-width: 1200px;
-    ${tw`mx-4`};
-
-    ${breakpoint('xl')`
-        ${tw`mx-auto`};
-    `};
+    width: calc(100% - 24px);
+    max-width: 1700px;
+    margin-left: auto;
+    margin-right: auto;
 `;
 ContentContainer.displayName = 'ContentContainer';
 

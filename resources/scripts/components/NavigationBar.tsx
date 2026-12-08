@@ -1,34 +1,21 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCogs, faSatelliteDish, faSearch, faServer, faSignOutAlt, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faCogs, faSatelliteDish, faSearch, faServer, faUser } from '@fortawesome/free-solid-svg-icons';
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
 import SearchModal from '@/components/dashboard/search/SearchModal';
 import useEventListener from '@/plugins/useEventListener';
 import http from '@/api/http';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
-import Avatar from '@/components/Avatar';
 
-interface Props {
-    // Titre et liens de la section contextuelle (onglets d'un serveur ou du compte)
-    section?: string;
-    children?: React.ReactNode;
-}
-
-// Barre latérale Sentinelle : remplace la barre du haut d'origine
-export default ({ section, children }: Props) => {
+// Barre du haut Sentinelle (même disposition que la Sentinelle d'Uptime Kuma)
+export default () => {
     const name = useStoreState((state: ApplicationStore) => state.settings.data!.name);
     const user = useStoreState((state: ApplicationStore) => state.user.data!);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const [searching, setSearching] = useState(false);
-
-    // Décale le contenu de la page pour laisser la place à la barre (voir GlobalStylesheet)
-    useEffect(() => {
-        document.body.classList.add('sentinelle-shell');
-        return () => document.body.classList.remove('sentinelle-shell');
-    }, []);
 
     useEventListener('keydown', (e: KeyboardEvent) => {
         const tag = ((e.target as HTMLElement).tagName || 'input').toLowerCase();
@@ -46,53 +33,48 @@ export default ({ section, children }: Props) => {
     };
 
     return (
-        <aside className={'sentinelle-sidebar'}>
+        <nav className={'sentinelle-topbar'}>
             <SpinnerOverlay visible={isLoggingOut} />
             {searching && <SearchModal appear visible={searching} onDismissed={() => setSearching(false)} />}
             <Link to={'/'} className={'sentinelle-brand'}>
                 <span className={'sentinelle-logo'}>
                     <FontAwesomeIcon icon={faSatelliteDish} />
                 </span>
-                <span className={'truncate'}>{name}</span>
+                <span className={'hidden sm:inline'}>{name}</span>
             </Link>
-            <nav className={'sentinelle-links'}>
-                <NavLink to={'/'} exact className={'sentinelle-nav'} activeClassName={'on'}>
-                    <FontAwesomeIcon icon={faServer} fixedWidth />
-                    Serveurs
+            <div className={'sentinelle-links'}>
+                <NavLink
+                    to={'/'}
+                    exact
+                    className={'sentinelle-nav'}
+                    activeClassName={'on'}
+                    isActive={(_, l) => l.pathname === '/' || l.pathname.startsWith('/server')}
+                >
+                    <FontAwesomeIcon icon={faServer} />
+                    <span className={'sentinelle-label'}>Serveurs</span>
                 </NavLink>
-                <button type={'button'} className={'sentinelle-nav'} onClick={() => setSearching(true)}>
-                    <FontAwesomeIcon icon={faSearch} fixedWidth />
-                    Rechercher
-                </button>
                 <NavLink to={'/account'} className={'sentinelle-nav'} activeClassName={'on'}>
-                    <FontAwesomeIcon icon={faUser} fixedWidth />
-                    Mon compte
+                    <FontAwesomeIcon icon={faUser} />
+                    <span className={'sentinelle-label'}>Mon compte</span>
                 </NavLink>
                 {user.rootAdmin && (
                     <a href={'/admin'} className={'sentinelle-nav'}>
-                        <FontAwesomeIcon icon={faCogs} fixedWidth />
-                        Administration
+                        <FontAwesomeIcon icon={faCogs} />
+                        <span className={'sentinelle-label'}>Administration</span>
                     </a>
                 )}
-                {children && (
-                    <>
-                        {section && <p className={'sentinelle-section'}>{section}</p>}
-                        {children}
-                    </>
-                )}
-            </nav>
-            <div className={'sentinelle-user'}>
-                <span className={'h-8 w-8 flex-none'}>
-                    <Avatar.User />
-                </span>
-                <span className={'min-w-0 flex-1'}>
-                    <span className={'block truncate text-sm text-neutral-100'}>{user.username}</span>
-                    <span className={'block truncate text-xs text-neutral-400'}>{user.email}</span>
-                </span>
-                <button type={'button'} title={'Se déconnecter'} onClick={onTriggerLogout}>
-                    <FontAwesomeIcon icon={faSignOutAlt} />
+                <button type={'button'} className={'sentinelle-nav'} onClick={() => setSearching(true)}>
+                    <FontAwesomeIcon icon={faSearch} />
+                    <span className={'sentinelle-label'}>Rechercher</span>
                 </button>
             </div>
-        </aside>
+            <button type={'button'} className={'sentinelle-user'} title={'Se déconnecter'} onClick={onTriggerLogout}>
+                <span className={'sentinelle-avatar'}>{user.username.charAt(0).toUpperCase()}</span>
+                <span className={'hidden md:flex flex-col text-left leading-tight'}>
+                    <span className={'text-sm text-neutral-100'}>{user.username}</span>
+                    <span className={'text-xs text-neutral-400'}>Se déconnecter</span>
+                </span>
+            </button>
+        </nav>
     );
 };

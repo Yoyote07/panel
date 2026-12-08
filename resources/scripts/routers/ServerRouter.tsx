@@ -18,6 +18,17 @@ import { useLocation } from 'react-router';
 import ConflictStateRenderer from '@/components/server/ConflictStateRenderer';
 import PermissionRoute from '@/components/elements/PermissionRoute';
 import routes from '@/routers/routes';
+import ContentContainer from '@/components/elements/ContentContainer';
+import PowerButtons from '@/components/server/console/PowerButtons';
+import { ip } from '@/lib/formatters';
+
+// Pastille d'état du serveur, aux couleurs Sentinelle
+const POWER: Record<string, { css: string; label: string }> = {
+    running: { css: '', label: 'En ligne' },
+    starting: { css: 'wait', label: 'Démarrage' },
+    stopping: { css: 'wait', label: 'Arrêt en cours' },
+    offline: { css: 'bad', label: 'Hors ligne' },
+};
 
 export default () => {
     const match = useRouteMatch<{ id: string }>();
@@ -27,12 +38,19 @@ export default () => {
     const [error, setError] = useState('');
 
     const name = ServerContext.useStoreState((state) => state.server.data?.name);
+    const status = ServerContext.useStoreState((state) => state.status.value);
+    const address = ServerContext.useStoreState((state) => {
+        const match = state.server.data?.allocations.find((allocation) => allocation.isDefault);
+        return match ? `${match.alias || ip(match.ip)}:${match.port}` : '';
+    });
     const id = ServerContext.useStoreState((state) => state.server.data?.id);
     const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
     const inConflictState = ServerContext.useStoreState((state) => state.server.inConflictState);
     const serverId = ServerContext.useStoreState((state) => state.server.data?.internalId);
     const getServer = ServerContext.useStoreActions((actions) => actions.server.getServer);
     const clearServerState = ServerContext.useStoreActions((actions) => actions.clearServerState);
+
+    const power = (status && POWER[status]) || { css: 'off', label: 'Connexion…' };
 
     const to = (value: string, url = false) => {
         if (value === '/') {
@@ -63,41 +81,7 @@ export default () => {
 
     return (
         <React.Fragment key={'server-router'}>
-            <NavigationBar section={name}>
-                {uuid &&
-                    id &&
-                    routes.server
-                        .filter((route) => !!route.name)
-                        .map((route) => {
-                            const link = (
-                                <NavLink
-                                    key={route.path}
-                                    to={to(route.path, true)}
-                                    exact={route.exact}
-                                    className={'sentinelle-nav'}
-                                    activeClassName={'on'}
-                                >
-                                    {route.icon && <FontAwesomeIcon icon={route.icon} fixedWidth />}
-                                    {route.name}
-                                </NavLink>
-                            );
-
-                            return route.permission ? (
-                                <Can key={route.path} action={route.permission} matchAny>
-                                    {link}
-                                </Can>
-                            ) : (
-                                link
-                            );
-                        })}
-                {uuid && id && rootAdmin && (
-                    // eslint-disable-next-line react/jsx-no-target-blank
-                    <a href={`/admin/servers/view/${serverId}`} target={'_blank'} className={'sentinelle-nav'}>
-                        <FontAwesomeIcon icon={faExternalLinkAlt} fixedWidth />
-                        Voir dans l&apos;admin
-                    </a>
-                )}
-            </NavigationBar>
+            <NavigationBar />
             {!uuid || !id ? (
                 error ? (
                     <ServerError message={error} />
@@ -106,6 +90,63 @@ export default () => {
                 )
             ) : (
                 <>
+                    <ContentContainer>
+                        <div className={'sentinelle-top'}>
+                            <div className={'sentinelle-card-avatar !w-12 !h-12 !rounded-[14px] text-xl'}>
+                                {name?.charAt(0).toUpperCase()}
+                            </div>
+                            <div className={'min-w-0'}>
+                                <h1 className={'sentinelle-h1 truncate'}>{name}</h1>
+                                <p className={'sentinelle-sub truncate font-mono'}>{address}</p>
+                            </div>
+                            <span className={`sentinelle-pill ${power.css}`}>
+                                <b />
+                                {power.label}
+                            </span>
+                            <div className={'flex items-center gap-2 ml-auto'}>
+                                {rootAdmin && (
+                                    // eslint-disable-next-line react/jsx-no-target-blank
+                                    <a
+                                        href={`/admin/servers/view/${serverId}`}
+                                        target={'_blank'}
+                                        className={'sentinelle-nav'}
+                                        title={'Voir dans l’administration'}
+                                    >
+                                        <FontAwesomeIcon icon={faExternalLinkAlt} />
+                                    </a>
+                                )}
+                                <Can action={['control.start', 'control.stop', 'control.restart']} matchAny>
+                                    <PowerButtons className={'flex space-x-2'} />
+                                </Can>
+                            </div>
+                        </div>
+                        <nav className={'sentinelle-tabs'}>
+                            {routes.server
+                                .filter((route) => !!route.name)
+                                .map((route) => {
+                                    const link = (
+                                        <NavLink
+                                            key={route.path}
+                                            to={to(route.path, true)}
+                                            exact={route.exact}
+                                            className={'sentinelle-nav'}
+                                            activeClassName={'on'}
+                                        >
+                                            {route.icon && <FontAwesomeIcon icon={route.icon} />}
+                                            {route.name}
+                                        </NavLink>
+                                    );
+
+                                    return route.permission ? (
+                                        <Can key={route.path} action={route.permission} matchAny>
+                                            {link}
+                                        </Can>
+                                    ) : (
+                                        link
+                                    );
+                                })}
+                        </nav>
+                    </ContentContainer>
                     <InstallListener />
                     <TransferListener />
                     <WebsocketHandler />

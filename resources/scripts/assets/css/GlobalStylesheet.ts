@@ -51,40 +51,30 @@ export default createGlobalStyle`
         }
     }
 
-    /* Barre latérale Sentinelle (en haut de page sur mobile, fixe à gauche sur grand écran) */
-    .sentinelle-sidebar {
+    /* Barre du haut Sentinelle : flottante, en verre */
+    .sentinelle-topbar {
+        position: sticky;
+        top: 12px;
+        z-index: 40;
         display: flex;
-        flex-direction: column;
-        margin: 12px;
-        padding: 14px;
-        background-color: rgba(17, 24, 45, 0.7);
+        align-items: center;
+        gap: 18px;
+        width: calc(100% - 24px);
+        max-width: 1700px;
+        margin: 12px auto 22px;
+        padding: 10px 14px;
+        background: rgba(17, 24, 45, 0.7);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 16px;
         backdrop-filter: blur(16px) saturate(140%);
         -webkit-backdrop-filter: blur(16px) saturate(140%);
     }
 
-    @media (min-width: 1024px) {
-        .sentinelle-sidebar {
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            z-index: 40;
-            width: 260px;
-            overflow-y: auto;
-        }
-
-        body.sentinelle-shell #app {
-            padding-left: 284px;
-        }
-    }
-
     .sentinelle-brand {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 2px 4px 16px;
+        flex-shrink: 0;
         font-size: 18px;
         font-weight: 600;
         color: #e6e9f5;
@@ -106,28 +96,23 @@ export default createGlobalStyle`
 
     .sentinelle-links {
         display: flex;
-        flex-wrap: wrap;
-        gap: 2px;
+        align-items: center;
+        gap: 4px;
         flex: 1;
-    }
-
-    @media (min-width: 1024px) {
-        .sentinelle-links {
-            flex-direction: column;
-            flex-wrap: nowrap;
-        }
+        min-width: 0;
+        overflow-x: auto;
     }
 
     .sentinelle-nav {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 9px;
         height: 40px;
-        padding: 0 12px;
+        padding: 0 14px;
+        flex-shrink: 0;
         border-radius: 11px;
         font-size: 14.5px;
         color: #8b93ad;
-        text-align: left;
         text-decoration: none;
         white-space: nowrap;
         transition: background-color 0.2s, color 0.2s;
@@ -140,49 +125,194 @@ export default createGlobalStyle`
         &.on {
             background: rgba(143, 163, 217, 0.15);
             color: #e6e9f5;
-            box-shadow: inset 3px 0 0 #8fa3d9;
+            box-shadow: inset 0 -2px 0 #8fa3d9;
         }
     }
 
-    .sentinelle-section {
-        flex-basis: 100%;
-        margin: 16px 12px 4px;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #5e6782;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    @media (max-width: 767px) {
+        .sentinelle-label {
+            display: none;
+        }
     }
 
     .sentinelle-user {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-top: 14px;
-        padding: 8px 10px;
+        flex-shrink: 0;
+        padding: 4px 10px 4px 4px;
+        border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
+        color: #e6e9f5;
+        transition: background-color 0.2s, border-color 0.2s;
 
-        & > button {
-            padding: 6px;
+        &:hover {
+            background: rgba(224, 108, 117, 0.1);
+            border-color: rgba(224, 108, 117, 0.35);
+        }
+    }
+
+    .sentinelle-avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 13px;
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* En-tête de page : titre, sous-titre et pastille d'état */
+    .sentinelle-top {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .sentinelle-h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 600;
+        color: #e6e9f5;
+    }
+
+    .sentinelle-sub {
+        font-size: 14px;
+        color: #8b93ad;
+    }
+
+    .sentinelle-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        color: #6fbfa3;
+        border: 1px solid rgba(111, 191, 163, 0.35);
+        background: rgba(111, 191, 163, 0.1);
+
+        & > b {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            box-shadow: 0 0 0 4px rgba(111, 191, 163, 0.15);
+        }
+
+        &.bad {
+            color: #e06c75;
+            border-color: rgba(224, 108, 117, 0.4);
+            background: rgba(224, 108, 117, 0.1);
+
+            & > b {
+                box-shadow: 0 0 0 4px rgba(224, 108, 117, 0.18);
+            }
+        }
+
+        &.wait {
+            color: #d9b46c;
+            border-color: rgba(217, 180, 108, 0.4);
+            background: rgba(217, 180, 108, 0.1);
+
+            & > b {
+                box-shadow: 0 0 0 4px rgba(217, 180, 108, 0.15);
+            }
+        }
+
+        &.off {
             color: #8b93ad;
-            transition: color 0.2s;
+            border-color: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
 
-            &:hover {
-                color: #e06c75;
+            & > b {
+                box-shadow: none;
             }
         }
     }
 
-    .sentinelle-card {
-        transition: border-color 0.2s, transform 0.2s;
+    .sentinelle-search {
+        width: 240px;
+        max-width: 100%;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(17, 24, 45, 0.55);
+        color: #e6e9f5;
+        font-size: 14px;
+
+        &:focus {
+            border-color: rgba(143, 163, 217, 0.5);
+        }
+    }
+
+    .sentinelle-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+        gap: 14px;
+    }
+
+    /* Onglets en pastilles (pages d'un serveur et du compte) */
+    .sentinelle-tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 22px;
+        padding: 6px;
+        overflow-x: auto;
+        background: rgba(17, 24, 45, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+
+        & > .sentinelle-nav {
+            height: 36px;
+            font-size: 14px;
+        }
+    }
+
+    /* Carte d'un serveur (vue d'ensemble) */
+    .sentinelle-server-card {
+        display: block;
+        padding: 20px 22px 18px;
+        border-radius: 16px;
+        background: rgba(17, 24, 45, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(16px) saturate(140%);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        text-decoration: none;
+        transition: transform 0.25s ease, border-color 0.25s ease;
 
         &:hover {
-            border-color: rgba(143, 163, 217, 0.4);
             transform: translateY(-2px);
+            border-color: rgba(143, 163, 217, 0.4);
         }
+
+        &.is-down {
+            border-color: rgba(224, 108, 117, 0.4);
+        }
+
+        &.is-off {
+            opacity: 0.7;
+        }
+    }
+
+    .sentinelle-card-avatar {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        font-weight: 500;
+        color: #e6e9f5;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     /* Classe partagée : carte en verre dépoli */

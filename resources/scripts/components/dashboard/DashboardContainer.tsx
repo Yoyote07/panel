@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Server } from '@/api/server/getServer';
 import getServers from '@/api/getServers';
-import ServerRow from '@/components/dashboard/ServerRow';
+import ServerRow, { CardState } from '@/components/dashboard/ServerRow';
 import Spinner from '@/components/elements/Spinner';
 import PageContentBlock from '@/components/elements/PageContentBlock';
 import useFlash from '@/plugins/useFlash';
@@ -15,13 +15,15 @@ import Pagination from '@/components/elements/Pagination';
 import { useLocation } from 'react-router-dom';
 
 export default () => {
-    const { search } = useLocation();
-    const defaultPage = Number(new URLSearchParams(search).get('page') || '1');
+    const location = useLocation();
+    const defaultPage = Number(new URLSearchParams(location.search).get('page') || '1');
 
     const [page, setPage] = useState(!isNaN(defaultPage) && defaultPage > 0 ? defaultPage : 1);
     const { clearFlashes, clearAndAddHttpError } = useFlash();
     const uuid = useStoreState((state) => state.user.data!.uuid);
     const rootAdmin = useStoreState((state) => state.user.data!.rootAdmin);
+    const [search, setSearch] = useState('');
+    const [states, setStates] = useState<Record<string, CardState>>({});
     const [showOnlyAdmin, setShowOnlyAdmin] = usePersistedState(`${uuid}:show_all_servers`, false);
 
     const { data: servers, error } = useSWR<PaginatedResult<Server>>(
@@ -52,40 +54,72 @@ export default () => {
         if (!error) clearFlashes('dashboard');
     }, [error]);
 
+    const onState = (uuid: string, state: CardState) => setStates((s) => ({ ...s, [uuid]: state }));
+    // Seulement les serveurs de la page affichée
+    const known = (servers?.items || []).map((server) => states[server.uuid]);
+    const up = known.filter((v) => v === 'up').length;
+    const down = known.filter((v) => v === 'down').length;
+    const total = servers?.items.length || 0;
+    const needle = search.trim().toLowerCase();
+
     return (
-        <PageContentBlock title={'Serveurs'} showFlashKey={'dashboard'}>
-            <h1 css={tw`text-2xl text-neutral-100 mb-6`}>Serveurs</h1>
-            {rootAdmin && (
-                <div css={tw`mb-2 flex justify-end items-center`}>
-                    <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
-                        {showOnlyAdmin ? 'Serveurs des autres' : 'Mes serveurs'}
+        <PageContentBlock title={'Vue d’ensemble'} showFlashKey={'dashboard'}>
+            <div className={'sentinelle-top'}>
+                <div>
+                    <h1 className={'sentinelle-h1'}>Vue d’ensemble</h1>
+                    <p className={'sentinelle-sub'}>
+                        {up} / {total} en ligne
                     </p>
-                    <Switch
-                        name={'show_all_servers'}
-                        defaultChecked={showOnlyAdmin}
-                        onChange={() => setShowOnlyAdmin((s) => !s)}
+                </div>
+                {servers && total > 0 && (
+                    <span className={`sentinelle-pill ${down > 0 ? 'bad' : ''}`}>
+                        <b />
+                        {down > 0 ? `${down} serveur${down > 1 ? 's' : ''} hors ligne` : 'Tout fonctionne'}
+                    </span>
+                )}
+                <div className={'flex items-center gap-4 ml-auto flex-wrap'}>
+                    {rootAdmin && (
+                        <label className={'flex items-center gap-2 text-sm text-neutral-400'}>
+                            <Switch
+                                name={'show_all_servers'}
+                                defaultChecked={showOnlyAdmin}
+                                onChange={() => setShowOnlyAdmin((s) => !s)}
+                            />
+                            Serveurs des autres
+                        </label>
+                    )}
+                    <input
+                        type={'search'}
+                        className={'sentinelle-search'}
+                        placeholder={'Rechercher un serveur…'}
+                        value={search}
+                        onChange={(e) => setSearch(e.currentTarget.value)}
                     />
                 </div>
-            )}
+            </div>
             {!servers ? (
                 <Spinner centered size={'large'} />
             ) : (
                 <Pagination data={servers} onPageSelect={setPage}>
-                    {({ items }) =>
-                        items.length > 0 ? (
-                            <div css={tw`grid gap-4 md:grid-cols-2 2xl:grid-cols-3`}>
-                                {items.map((server) => (
-                                    <ServerRow key={server.uuid} server={server} />
+                    {({ items }) => {
+                        const shown = items.filter((server) => server.name.toLowerCase().includes(needle));
+
+                        return shown.length > 0 ? (
+                            <div className={'sentinelle-grid'}>
+                                {shown.map((server) => (
+                                    <ServerRow key={server.uuid} server={server} onState={onState} />
                                 ))}
                             </div>
                         ) : (
                             <p css={tw`text-center text-sm text-neutral-400`}>
-                                {showOnlyAdmin
+                                {needle
+                                    ? 'Aucun serveur ne correspond.'
+                                    : showOnlyAdmin
                                     ? 'Aucun autre serveur à afficher.'
                                     : 'Aucun serveur n’est associé à ton compte.'}
                             </p>
-                        )
-                    }
+                        );
+                    }}
                 </Pagination>
             )}
         </PageContentBlock>
