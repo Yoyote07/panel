@@ -23,6 +23,43 @@ export const STATE_COLORS: Record<CardState, string> = {
 
 type Timer = ReturnType<typeof setInterval>;
 
+// Historique mémoire gardé dans le navigateur pour survivre au rechargement (10 min à 1 relevé / 10 s)
+const HISTORY_SIZE = 60;
+const loadHistory = (uuid: string): number[] => {
+    try {
+        return JSON.parse(localStorage.getItem(`sentinelle:mem:${uuid}`) || '[]');
+    } catch {
+        return [];
+    }
+};
+
+// Courbe de la mémoire, mise à l'échelle sur sa propre plage pour que les variations se voient
+const Sparkline = ({ points, color }: { points: number[]; color: string }) => {
+    if (points.length < 2) {
+        return <div className={'h-12 mt-3 flex items-center text-xs text-neutral-500'}>Collecte des relevés…</div>;
+    }
+
+    const min = Math.min(...points);
+    const max = Math.max(...points);
+    // Plage minimale de 5 % pour ne pas grossir des variations insignifiantes
+    const range = Math.max(max - min, max * 0.05, 1);
+    const low = min - (range - (max - min)) / 2;
+    const line = points.map((v, i) => `${(i / (points.length - 1)) * 100},${36 - ((v - low) / range) * 32}`).join(' ');
+
+    return (
+        <svg viewBox={'0 0 100 40'} preserveAspectRatio={'none'} className={'w-full h-12 mt-3'}>
+            <polygon points={`0,40 ${line} 100,40`} fill={color} opacity={0.12} />
+            <polyline
+                points={line}
+                fill={'none'}
+                stroke={color}
+                strokeWidth={1.5}
+                vectorEffect={'non-scaling-stroke'}
+            />
+        </svg>
+    );
+};
+
 export default ({
     server,
     onState,
@@ -33,10 +70,22 @@ export default ({
     const interval = useRef<Timer>(null) as React.MutableRefObject<Timer>;
     const [isSuspended, setIsSuspended] = useState(server.status === 'suspended');
     const [stats, setStats] = useState<ServerStats | null>(null);
+    const [history, setHistory] = useState<number[]>(() => loadHistory(server.uuid));
 
     const getStats = () =>
         getServerResourceUsage(server.uuid)
-            .then((data) => setStats(data))
+            .then((data) => {
+                setStats(data);
+                setHistory((h) => {
+                    const next = [...h, data.memoryUsageInBytes].slice(-HISTORY_SIZE);
+                    try {
+                        localStorage.setItem(`sentinelle:mem:${server.uuid}`, JSON.stringify(next));
+                    } catch {
+                        // stockage indisponible : la courbe repartira de zéro au prochain chargement
+                    }
+                    return next;
+                });
+            })
             .catch((error) => console.error(error));
 
     useEffect(() => {
@@ -104,6 +153,7 @@ export default ({
                     </div>
                 )}
             </div>
+            {power && power.key !== 'down' && <Sparkline points={history} color={STATE_COLORS[state]} />}
             {!!server.description && (
                 <p className={'mt-2 text-sm text-neutral-400 line-clamp-1'}>{server.description}</p>
             )}
